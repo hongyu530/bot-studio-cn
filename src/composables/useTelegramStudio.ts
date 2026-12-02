@@ -1,3 +1,4 @@
+import { methodNamesZh } from '@/lib/methodNamesZh';
 import { uiText } from '@/lib/uiLanguage';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import type {
@@ -55,6 +56,7 @@ export function useTelegramStudio() {
       const queryMatch =
         !query ||
         method.name.toLowerCase().includes(query) ||
+        (methodNamesZh[method.name] || '').toLowerCase().includes(query) ||
         method.description.toLowerCase().includes(query) ||
         method.parameters.some((parameter) => parameter.name.toLowerCase().includes(query));
       return categoryMatch && queryMatch;
