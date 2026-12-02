@@ -76,6 +76,40 @@ function openQuickMethod(name: string) {
   }
 }
 
+// Extract only chat-bearing update objects; never acknowledge pending updates.
+const destinations = ref<{ chatId: string; threadId: string; title: string }[]>([]);
+const destinationOwner = ref('');
+watch(token, () => { destinations.value = []; destinationOwner.value = ''; });
+watch(() => response.value.status, (status) => {
+  if (status !== 'ok' || selected.value?.name !== 'getUpdates') return;
+  const payload = response.value.payload as { result?: unknown[] } | null;
+  if (!Array.isArray(payload?.result)) return;
+  const found = new Map<string, { chatId: string; threadId: string; title: string }>();
+  for (const update of payload.result) {
+    if (!update || typeof update !== 'object') continue;
+    const u = update as Record<string, any>;
+    for (const m of [u.message, u.edited_message, u.channel_post, u.edited_channel_post, u.business_message, u.callback_query?.message, u.my_chat_member, u.chat_member, u.chat_join_request]) {
+      if (!m?.chat || !Number.isSafeInteger(m.chat.id)) continue;
+      const chatId = String(m.chat.id);
+      const threadId = Number.isSafeInteger(m.message_thread_id) ? String(m.message_thread_id) : '';
+      found.set(chatId + ':' + threadId, { chatId, threadId, title: String(m.chat.title || m.chat.username || m.chat.first_name || chatId) });
+    }
+  }
+  destinations.value = [...found.values()];
+  destinationOwner.value = token.value;
+});
+function useDestination(d: { chatId: string; threadId: string }) {
+  if (destinationOwner.value !== token.value || response.value.status === 'loading') return;
+  openQuickMethod('sendMessage');
+  if (selected.value?.name !== 'sendMessage') return;
+  values.value = { ...values.value, chat_id: d.chatId, message_thread_id: d.threadId };
+}
+function copyDestination(d: { chatId: string; threadId: string }, format: 'json' | 'env' | 'yaml') {
+  const data = { TELEGRAM_CHAT_ID: d.chatId, ...(d.threadId ? { TELEGRAM_THREAD_ID: d.threadId } : {}) };
+  const output = format === 'json' ? JSON.stringify(data, null, 2) : Object.entries(data).map(([k,v]) => format === 'env' ? k + '=' + v : k + ': ' + JSON.stringify(v)).join('\n');
+  void copy(output, format.toUpperCase());
+}
+
 function onSelectMethod(method: Parameters<typeof selectMethod>[0]) {
   selectMethod(method);
   mobileSection.value = 'builder';
@@ -349,6 +383,21 @@ onUnmounted(() => {
             <p class="mt-2 text-xs leading-5">
               {{ tr('Check webhook first. Only inspect updates if no webhook or other polling client is active. Do not set an offset to acknowledge updates.', '先检查 Webhook。仅在没有 Webhook 或其他轮询客户端时查看更新，不要设置 offset 确认更新。') }}
             </p>
+          </section>
+
+          <section v-if="destinations.length && destinationOwner === token" class="mt-4 rounded-xl border p-3">
+            <h3 class="text-sm font-bold">{{ tr('Discovered destinations', '已发现的聊天与话题') }}</h3>
+            <p class="mt-1 text-xs">{{ tr('From available updates only; exports omit the token.', '仅来自当前可用更新；导出不包含 Token。') }}</p>
+            <div v-for="d in destinations" :key="d.chatId + ':' + d.threadId" class="mt-3 break-all rounded-lg border p-2 text-xs">
+              <strong>{{ d.title }}</strong>
+              <p>Chat ID: {{ d.chatId }} <span v-if="d.threadId"> · Thread ID: {{ d.threadId }}</span></p>
+              <div class="mt-2 flex flex-wrap gap-2">
+                <button type="button" class="rounded border px-2 py-1" @click="copy(d.chatId, 'Chat ID')">Chat ID {{ tr('Copy', '复制') }}</button>
+                <button v-if="d.threadId" type="button" class="rounded border px-2 py-1" @click="copy(d.threadId, 'Thread ID')">Thread ID {{ tr('Copy', '复制') }}</button>
+                <button type="button" class="rounded border px-2 py-1" :disabled="response.status === 'loading'" @click="useDestination(d)">{{ tr('Prepare test', '准备测试通知') }}</button>
+                <button v-for="format in (['json', 'env', 'yaml'] as const)" :key="format" type="button" class="rounded border px-2 py-1" @click="copyDestination(d, format)">{{ format.toUpperCase() }}</button>
+              </div>
+            </div>
           </section>
 
           <form class="mt-5" @submit.prevent="submitAndShowResult">
