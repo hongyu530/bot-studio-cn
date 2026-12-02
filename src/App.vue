@@ -222,7 +222,7 @@ onUnmounted(() => {
 <template>
   <div class="app-shell">
     <ToastStack :notices="notices" />
-    <PrivacyNoticeModal v-model:open="privacyNoticeOpen" />
+    <PrivacyNoticeModal v-model:open="privacyNoticeOpen" :language="language" />
 
     <header
       class="border-ink-950/8 dark:border-paper-50/8 sticky top-0 z-30 border-b bg-(--page-bg)/90 px-4 py-3 sm:px-6"
@@ -343,6 +343,7 @@ onUnmounted(() => {
       class="mx-auto grid w-full max-w-[1680px] grid-cols-1 items-start gap-4 p-3 sm:gap-5 sm:p-5 xl:grid-cols-[17rem_minmax(0,1.45fr)_minmax(22rem,0.9fr)] xl:p-6"
     >
       <MethodSidebar
+        :language="language"
         v-model:search="search"
         v-model:category="category"
         :class="mobileSection === 'methods' ? '' : 'hidden xl:block'"
@@ -464,6 +465,7 @@ onUnmounted(() => {
       </section>
 
       <ResultRail
+        :language="language"
         v-model:request-json="requestJson"
         v-model:active-tab="resultTab"
         :class="mobileSection === 'results' ? '' : 'hidden xl:block'"
