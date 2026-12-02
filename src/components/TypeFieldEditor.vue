@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { uiText } from '@/lib/uiLanguage';
 import { computed, ref, useId, watch } from 'vue';
 import { ChevronDown, FileJson, MoveDown, MoveUp, Plus, Trash2, Upload } from '@lucide/vue';
 import type { TelegramParameter, TelegramSchema } from '@/types/schema';
@@ -250,7 +251,7 @@ const customFieldEntries = computed<CustomFieldEntry[]>(() => {
 function subFieldHint(childNode: TypeNode, value: unknown, visited: readonly string[]): string {
   if (childNode.kind === 'array') {
     const count = Array.isArray(value) ? value.length : 0;
-    if (count === 0) return 'Empty';
+    if (count === 0) return uiText('Empty', '空');
     const unit = childNode.of.kind === 'array' ? 'row' : 'item';
     return `${count} ${unit}${count === 1 ? '' : 's'}`;
   }
@@ -263,7 +264,7 @@ function subFieldHint(childNode: TypeNode, value: unknown, visited: readonly str
         ? (value as UnionValue)
         : { variant: 0, value: undefined };
     const branch = childNode.branches[unionValue.variant] ?? childNode.branches[0];
-    if (!branch) return 'Not set';
+    if (!branch) return uiText('Not set', '未设置');
     const filled = !isEmptySerialized(
       serializeNode(branch, props.schema, unionValue.value, props.depth + 1, visited),
       false,
@@ -272,11 +273,11 @@ function subFieldHint(childNode: TypeNode, value: unknown, visited: readonly str
   }
   if (childNode.kind === 'primitive') {
     if (childNode.name === 'Boolean' || childNode.name === 'True') {
-      return value === true ? 'True' : 'False';
+      return value === true ? uiText('True', '是') : uiText('False', '否');
     }
-    if (typeof value === 'string') return value.trim() ? value : 'Not set';
+    if (typeof value === 'string') return value.trim() ? value : uiText('Not set', '未设置');
     if (typeof value === 'number' && Number.isFinite(value)) return String(value);
-    return 'Not set';
+    return uiText('Not set', '未设置');
   }
   // custom: prefer a recognizable label (e.g. a nested button's own "text") the same way collapsed array
   // items do; fall back to a plain set/not-set based on whether it would actually serialize to anything.
@@ -286,7 +287,7 @@ function subFieldHint(childNode: TypeNode, value: unknown, visited: readonly str
     serializeNode(childNode, props.schema, value, props.depth + 1, visited),
     false,
   );
-  return filled ? 'Set' : 'Not set';
+  return filled ? uiText('Set', '已设置') : uiText('Not set', '未设置');
 }
 
 // branchLabel() joins every branch of a union with " or " — exactly what an "Add {type}" button
@@ -432,7 +433,7 @@ function setUnionValue(value: unknown) {
       class="text-ink-700 dark:text-paper-300 mb-1 flex items-center gap-1.5 text-[0.7rem] font-bold"
     >
       <FileJson class="h-3.5 w-3.5 shrink-0" />
-      <span>Raw JSON{{ node.kind === 'custom' ? ` — ${node.type.name}` : '' }}</span>
+      <span>{{ uiText('Raw JSON', '原始 JSON') }}{{ node.kind === 'custom' ? ` — ${node.type.name}` : '' }}</span>
     </div>
     <textarea
       v-model="draft"
@@ -454,7 +455,7 @@ function setUnionValue(value: unknown) {
     class="text-ink-700 dark:text-paper-300 flex items-center gap-2 text-sm font-bold"
   >
     <AppCheckbox v-model="boolModel" />
-    <span>{{ boolModel ? 'True' : 'False' }}</span>
+    <span>{{ boolModel ? uiText('True', '是') : uiText('False', '否') }}</span>
   </label>
 
   <!-- size="sm" is the builder's dense scalar size — deliberately one step down from the
@@ -488,7 +489,7 @@ function setUnionValue(value: unknown) {
     placeholder="file_id / URL / filename"
   >
     <template #suffix>
-      <label class="control-suffix-button" title="Fill from a local file's name">
+      <label class="control-suffix-button" :title="uiText('Fill from a local file\'s name', '使用本地文件名')">
         <Upload class="h-3.5 w-3.5" />
         <input class="sr-only" type="file" @change="onFileLikeChange" />
       </label>
@@ -581,19 +582,19 @@ function setUnionValue(value: unknown) {
       :key="rowIndex"
       class="tree-card rounded-xl p-3"
       :data-depth="Math.min(depth, 2)"
-      :aria-label="`Row ${rowIndex + 1}`"
+      :aria-label="`${uiText('Row', '行')} ${rowIndex + 1}`"
     >
       <div class="mb-2.5 flex items-center justify-between gap-2">
         <span
           class="text-ink-700 dark:text-paper-300 text-[0.68rem] font-black tracking-wide uppercase"
-          >Row {{ rowIndex + 1 }}</span
+          >{{ uiText('Row', '行') }} {{ rowIndex + 1 }}</span
         >
         <div class="flex items-center gap-1">
           <button
             type="button"
             class="icon-button h-7 w-7"
             :disabled="rowIndex === 0"
-            title="Move row up"
+            :title="uiText('Move row up', '上移行')"
             @click="moveRow(rowIndex, -1)"
           >
             <MoveUp class="h-3.5 w-3.5" />
@@ -602,7 +603,7 @@ function setUnionValue(value: unknown) {
             type="button"
             class="icon-button h-7 w-7"
             :disabled="rowIndex === rows2D.length - 1"
-            title="Move row down"
+            :title="uiText('Move row down', '下移行')"
             @click="moveRow(rowIndex, 1)"
           >
             <MoveDown class="h-3.5 w-3.5" />
@@ -610,7 +611,7 @@ function setUnionValue(value: unknown) {
           <button
             type="button"
             class="icon-button hover:border-signal-red hover:text-signal-red h-7 w-7"
-            title="Remove row"
+            :title="uiText('Remove row', '删除行')"
             @click="removeRow(rowIndex)"
           >
             <Trash2 class="h-3.5 w-3.5" />
@@ -639,7 +640,7 @@ function setUnionValue(value: unknown) {
             <span class="flex shrink-0 items-center gap-1">
               <span
                 class="icon-button h-6 w-6"
-                title="Remove"
+                :title="uiText('Remove', '删除')"
                 @click.stop="removeItem2D(rowIndex, itemIndex)"
               >
                 <Trash2 class="h-3 w-3" />
@@ -671,12 +672,12 @@ function setUnionValue(value: unknown) {
           </div>
         </div>
         <button type="button" :class="addButtonClass" @click="addItem2D(rowIndex)">
-          <Plus class="h-3.5 w-3.5" /> Add {{ addLabel(node.of.of) }}
+          <Plus class="h-3.5 w-3.5" /> {{ uiText('Add', '添加') }} {{ addLabel(node.of.of) }}
         </button>
       </div>
     </div>
     <button type="button" :class="addButtonClass" @click="addRow">
-      <Plus class="h-3.5 w-3.5" /> Add row
+      <Plus class="h-3.5 w-3.5" /> {{ uiText('Add row', '添加行') }}
     </button>
   </div>
 
@@ -706,7 +707,7 @@ function setUnionValue(value: unknown) {
       </button>
     </label>
     <button type="button" :class="addButtonClass" @click="addArrayItem">
-      <Plus class="h-3.5 w-3.5" /> Add item
+      <Plus class="h-3.5 w-3.5" /> {{ uiText('Add item', '添加项目') }}
     </button>
   </div>
 
@@ -726,14 +727,14 @@ function setUnionValue(value: unknown) {
       <button
         type="button"
         class="icon-button hover:border-signal-red hover:text-signal-red mt-1 h-7 w-7 shrink-0"
-        title="Remove"
+        :title="uiText('Remove', '删除')"
         @click="removeArrayItem(index)"
       >
         <Trash2 class="h-3.5 w-3.5" />
       </button>
     </div>
     <button type="button" :class="addButtonClass" @click="addArrayItem">
-      <Plus class="h-3.5 w-3.5" /> Add {{ addLabel(node.of) }}
+      <Plus class="h-3.5 w-3.5" /> {{ uiText('Add', '添加') }} {{ addLabel(node.of) }}
     </button>
   </div>
 
@@ -757,7 +758,7 @@ function setUnionValue(value: unknown) {
             : `Item ${index + 1}`
         }}</span>
         <span class="flex shrink-0 items-center gap-1">
-          <span class="icon-button h-6 w-6" title="Remove" @click.stop="removeArrayItem(index)">
+          <span class="icon-button h-6 w-6" :title="uiText('Remove', '删除')" @click.stop="removeArrayItem(index)">
             <Trash2 class="h-3 w-3" />
           </span>
           <ChevronDown
@@ -787,7 +788,7 @@ function setUnionValue(value: unknown) {
       </div>
     </div>
     <button type="button" :class="addButtonClass" @click="addArrayItem">
-      <Plus class="h-3.5 w-3.5" /> Add {{ addLabel(node.of) }}
+      <Plus class="h-3.5 w-3.5" /> {{ uiText('Add', '添加') }} {{ addLabel(node.of) }}
     </button>
   </div>
 
