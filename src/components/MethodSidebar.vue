@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { methodNamesZh } from '@/lib/methodNamesZh';
 import { computed, onUnmounted, ref, watch } from 'vue';
 import { Search, SlidersHorizontal } from '@lucide/vue';
 import type { TelegramMethod } from '@/types/schema';
@@ -124,7 +125,7 @@ onUnmounted(cancelPendingGrowth);
       >
         <strong class="block truncate text-sm font-black">{{ method.name }}</strong>
         <span class="text-ink-700 dark:text-paper-300 mt-1 block truncate text-xs leading-5">
-          {{ method.description || tr('No description available.', '暂无说明。') }}
+          {{ language === 'en' ? (method.description || 'No description available.') : (methodNamesZh[method.name] || method.description) }}
         </span>
       </a>
       <div v-if="!loading && methods.length === 0" class="empty-pane">
