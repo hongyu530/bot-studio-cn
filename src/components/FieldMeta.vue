@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { uiText } from '@/lib/uiLanguage';
 import { Info } from '@lucide/vue';
 import { nextTick, ref, useId, useTemplateRef, watch } from 'vue';
 
@@ -78,7 +79,7 @@ watch(tooltipOpen, (isOpen, _previous, onCleanup) => {
         type="button"
         class="text-ink-700/50 hover:text-signal-blueHover focus:text-signal-blueHover dark:text-paper-300/50 dark:hover:text-signal-blueBright dark:focus:text-signal-blueBright inline-flex items-center justify-center rounded-full transition focus:outline-none"
         :class="size === 'lg' ? 'h-4 w-4' : 'h-3.5 w-3.5'"
-        :aria-label="`Type: ${type}`"
+        :aria-label="`${uiText('Type', '类型')}: ${type}`"
         :aria-describedby="tooltipOpen ? tooltipId : undefined"
       >
         <Info :class="size === 'lg' ? 'h-3.5 w-3.5' : 'h-3 w-3'" />
