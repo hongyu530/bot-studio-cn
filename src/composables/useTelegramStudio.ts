@@ -336,8 +336,8 @@ export function useTelegramStudio() {
       formError.value = 'Choose a method first.';
       return;
     }
-    if (!cleanToken) {
-      formError.value = 'Bot token is required.';
+    if (!/^[0-9]+:[A-Za-z0-9_-]+$/.test(cleanToken)) {
+      formError.value = 'A valid Bot token is required.';
       return;
     }
 
@@ -364,14 +364,20 @@ export function useTelegramStudio() {
     )
       return;
 
+    const requestMethod = selected.value.name;
+    const requestToken = token.value;
+    if (response.value.status === 'loading') return;
     response.value.status = 'loading';
     response.value.payload = null;
     response.value.error = '';
 
     try {
-      const res = await fetch(`https://api.telegram.org/bot${cleanToken}/${selected.value.name}`, {
+      const res = await fetch(`https://api.telegram.org/bot${cleanToken}/${requestMethod}`, {
         method: 'POST',
         ...buildRequestInitFromPayload(requestPayload),
+        redirect: 'error',
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
       });
       const text = await res.text();
       let payload: unknown;
@@ -380,6 +386,7 @@ export function useTelegramStudio() {
       } catch {
         payload = { ok: false, description: text };
       }
+      if (token.value !== requestToken || selected.value?.name !== requestMethod) return;
       response.value.payload = payload;
       const telegramOk =
         typeof payload === 'object' &&
@@ -392,10 +399,16 @@ export function useTelegramStudio() {
         response.value.status === 'ok' ? 'Request succeeded' : 'Telegram returned an error',
         response.value.status,
       );
-    } catch (error) {
+    } catch {
+      if (token.value !== requestToken || selected.value?.name !== requestMethod) return;
       response.value.status = 'failed';
-      response.value.error = error instanceof Error ? error.message : 'Request failed.';
+      response.value.error = 'Telegram request failed. Check network connectivity and token.';
       notify('error', 'Request failed', response.value.error);
+    } finally {
+      if (response.value.status === 'loading' && (token.value !== requestToken || selected.value?.name !== requestMethod)) {
+        response.value.status = 'failed';
+        response.value.error = 'Request context changed.';
+      }
     }
   }
 
