@@ -14,6 +14,7 @@ import { ChevronDown } from '@lucide/vue';
 const props = withDefaults(
   defineProps<{
     text: string;
+    language?: string;
     lines?: number;
     tag?: string;
     iconOnly?: boolean;
@@ -153,8 +154,8 @@ watch(
         "
         :aria-expanded="expanded"
         :aria-controls="textId"
-        :aria-label="expanded ? 'Show less' : 'Show more'"
-        :title="expanded ? 'Show less' : 'Show more'"
+        :aria-label="props.language === 'en' ? (expanded ? 'Show less' : 'Show more') : (expanded ? '收起' : '展开')"
+        :title="props.language === 'en' ? (expanded ? 'Show less' : 'Show more') : (expanded ? '收起' : '展开')"
         @click="toggle"
       >
         <ChevronDown
