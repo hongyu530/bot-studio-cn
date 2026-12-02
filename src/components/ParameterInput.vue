@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { uiText } from '@/lib/uiLanguage';
 import { computed, defineAsyncComponent, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { Upload, Wand2, X } from '@lucide/vue';
 import type { FileValue, ParamValue, TelegramParameter, TelegramSchema } from '@/types/schema';
@@ -103,7 +104,7 @@ function onFile(event: Event) {
       class="text-ink-700 dark:text-paper-300 mt-4 flex items-center gap-3 text-sm font-bold"
     >
       <AppCheckbox v-model="booleanValue" size="md" />
-      {{ booleanValue ? 'True' : 'False' }}
+      {{ booleanValue ? uiText('True', '是') : uiText('False', '否') }}
     </label>
 
     <div v-else-if="kind === 'file'" class="mt-4">
@@ -114,7 +115,7 @@ function onFile(event: Event) {
         :disabled="fileState.mode === 'file'"
       >
         <template #suffix>
-          <label class="control-suffix-button" title="Choose file">
+          <label class="control-suffix-button" :title="uiText('Choose file', '选择文件')">
             <Upload class="h-4 w-4" />
             <input class="sr-only" type="file" :accept="fileAccept(parameter)" @change="onFile" />
           </label>
@@ -122,7 +123,7 @@ function onFile(event: Event) {
             v-if="fileState.mode === 'file'"
             class="control-suffix-button"
             type="button"
-            title="Remove file"
+            :title="uiText('Remove file', '移除文件')"
             @click="fileState = { mode: 'text', text: '', file: null }"
           >
             <X class="h-4 w-4" />
@@ -132,8 +133,8 @@ function onFile(event: Event) {
       <p class="text-ink-700 dark:text-paper-300 mt-2 truncate text-xs">
         {{
           fileState.mode === 'file'
-            ? `Selected: ${fileState.file?.name}`
-            : 'Enter a file_id/URL or upload a local file.'
+            ? `${uiText('Selected', '已选择')}: ${fileState.file?.name}`
+            : uiText('Enter a file_id/URL or upload a local file.', '输入 file_id 或 URL，或上传本地文件。')
         }}
       </p>
     </div>
@@ -150,8 +151,8 @@ function onFile(event: Event) {
             ref="builderTriggerRef"
             type="button"
             class="icon-button h-7 w-7"
-            title="Open visual builder"
-            aria-label="Open visual builder"
+            :title="uiText('Open visual builder', '打开可视化编辑器')"
+            :aria-label="uiText('Open visual builder', '打开可视化编辑器')"
             @click="openBuilder"
           >
             <Wand2 class="h-3.5 w-3.5" />
