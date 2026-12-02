@@ -79,16 +79,41 @@ function openQuickMethod(name: string) {
 // Extract only chat-bearing update objects; never acknowledge pending updates.
 const destinations = ref<{ chatId: string; threadId: string; title: string }[]>([]);
 const destinationOwner = ref('');
+const profiles = ref<{ name: string; token: string }[]>([]);
+const profileName = ref('');
+const activeProfile = ref('');
+function saveProfile() {
+  const name = profileName.value.trim();
+  if (!name || !token.value.trim() || response.value.status === 'loading') return;
+  profiles.value = [...profiles.value.filter(p => p.name !== name), { name, token: token.value }];
+  activeProfile.value = name;
+}
+function switchProfile() {
+  if (response.value.status === 'loading') return;
+  token.value = profiles.value.find(p => p.name === activeProfile.value)?.token || '';
+  profileName.value = activeProfile.value;
+  selectMethod(selected.value);
+}
+function removeProfile() {
+  profiles.value = profiles.value.filter(p => p.name !== activeProfile.value);
+  activeProfile.value = '';
+  switchProfile();
+}
+const requestOwner = ref('');
+
 watch(token, () => { destinations.value = []; destinationOwner.value = ''; });
 watch(() => response.value.status, (status) => {
-  if (status !== 'ok' || selected.value?.name !== 'getUpdates') return;
+  if (status !== 'ok' || selected.value?.name !== 'getUpdates' || requestOwner.value !== token.value) return;
   const payload = response.value.payload as { result?: unknown[] } | null;
   if (!Array.isArray(payload?.result)) return;
   const found = new Map<string, { chatId: string; threadId: string; title: string }>();
   for (const update of payload.result) {
     if (!update || typeof update !== 'object') continue;
-    const u = update as Record<string, any>;
-    for (const m of [u.message, u.edited_message, u.channel_post, u.edited_channel_post, u.business_message, u.callback_query?.message, u.my_chat_member, u.chat_member, u.chat_join_request]) {
+    const u = update as Record<string, unknown>;
+    type ChatUpdate = { chat?: { id?: number; title?: string; username?: string; first_name?: string }; message_thread_id?: number };
+    const callback = u.callback_query as { message?: unknown } | undefined;
+    for (const candidate of [u.message, u.edited_message, u.channel_post, u.edited_channel_post, u.business_message, callback?.message, u.my_chat_member, u.chat_member, u.chat_join_request]) {
+      const m = candidate as ChatUpdate | undefined;
       if (!m?.chat || !Number.isSafeInteger(m.chat.id)) continue;
       const chatId = String(m.chat.id);
       const threadId = Number.isSafeInteger(m.message_thread_id) ? String(m.message_thread_id) : '';
@@ -123,6 +148,7 @@ function setMobileSection(section: (typeof mobileSections)[number]['id']) {
 }
 
 async function submitAndShowResult() {
+  requestOwner.value = token.value;
   const pendingRequest = submit();
   await nextTick();
   if (response.value.status === 'loading') setMobileSection('results');
@@ -368,7 +394,20 @@ onUnmounted(() => {
             </div>
           </div>
 
-          <TokenBox v-model="token" :method-name="selected?.name" />
+          <TokenBox v-model="token" :method-name="selected?.name" :language="language" />
+          <section class="mt-4 rounded-xl border p-3">
+            <h3 class="text-sm font-bold">{{ tr('Bot profiles', '多 Bot 配置') }}</h3>
+            <p class="mt-1 text-xs">{{ tr('Profiles stay in memory until this page closes or reloads.', '配置仅保存在当前页面内存中，关闭或刷新页面后清除。') }}</p>
+            <fieldset :disabled="response.status === 'loading'" class="mt-2 flex flex-wrap gap-2">
+              <select v-model="activeProfile" class="rounded border p-2" @change="switchProfile">
+                <option value="">{{ tr('Select profile', '选择配置') }}</option>
+                <option v-for="p in profiles" :key="p.name" :value="p.name">{{ p.name }}</option>
+              </select>
+              <input v-model="profileName" class="rounded border p-2" :placeholder="tr('Profile name', '配置名称')" />
+              <button type="button" class="rounded border p-2" :disabled="!profileName.trim() || !token.trim()" @click="saveProfile">{{ tr('Save in memory', '保存到内存') }}</button>
+              <button type="button" class="rounded border p-2" :disabled="!activeProfile" @click="removeProfile">{{ tr('Remove', '删除') }}</button>
+            </fieldset>
+          </section>
 
           <section class="mt-5 rounded-xl border p-3">
             <h3 class="text-sm font-bold">{{ tr('Quick notification setup', '通知快速配置') }}</h3>
