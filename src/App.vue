@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { methodNamesZh } from '@/lib/methodNamesZh';
 import {
   computed,
   nextTick,
@@ -378,8 +379,8 @@ onUnmounted(() => {
                   tag="p"
                   class="text-ink-700 dark:text-paper-300 mt-3 max-w-4xl text-sm leading-7"
                   :text="
-                    selected?.description ||
-                    tr('Search or browse the generated Telegram Bot API schema, then choose a method to build a request.', '搜索或浏览 Telegram Bot API，选择方法以构建请求。')
+                    (language !== 'en' && selected ? methodNamesZh[selected.name] + '。' : '') + (selected?.description ||
+                    tr('Search or browse the generated Telegram Bot API schema, then choose a method to build a request.', '搜索或浏览 Telegram Bot API，选择方法以构建请求。'))
                   "
                   :lines="3"
                 />
