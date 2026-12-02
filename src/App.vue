@@ -19,6 +19,7 @@ import ResultRail from '@/components/ResultRail.vue';
 import ToastStack from '@/components/ToastStack.vue';
 import NotFoundView from '@/components/NotFoundView.vue';
 import PrivacyNoticeModal from '@/components/PrivacyNoticeModal.vue';
+import { uiLanguage } from '@/lib/uiLanguage';
 import { useTelegramStudio } from '@/composables/useTelegramStudio';
 import { navigateOnClick } from '@/lib/navigation';
 import { getCookie, PRIVACY_NOTICE_COOKIE } from '@/lib/cookies';
@@ -53,7 +54,7 @@ const {
 const homeHref = import.meta.env.BASE_URL;
 const mobileSection = ref<'methods' | 'builder' | 'results'>('methods');
 const resultTab = ref<'request' | 'response'>('request');
-const language = ref(localStorage.getItem('bot-studio.language') === 'en' ? 'en' : 'zh-CN');
+const language = uiLanguage;
 const tr = (en: string, zh: string) => language.value === 'en' ? en : zh;
 watchEffect(() => { document.documentElement.lang = language.value; localStorage.setItem('bot-studio.language', language.value); });
 const mobileSections = [
