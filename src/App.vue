@@ -356,6 +356,7 @@ onUnmounted(() => {
 
       <section :class="[mobileSection === 'builder' ? '' : 'hidden xl:block', 'panel p-4 sm:p-6']">
         <NotFoundView
+          :language="language"
           v-if="notFound"
           :path="notFoundPath"
           :suggestions="notFoundSuggestions"
@@ -372,6 +373,7 @@ onUnmounted(() => {
                   {{ selected?.name || tr('Select a method', '请选择 API 方法') }}
                 </h2>
                 <ExpandableText
+                  :language="language"
                   tag="p"
                   class="text-ink-700 dark:text-paper-300 mt-3 max-w-4xl text-sm leading-7"
                   :text="
@@ -441,7 +443,7 @@ onUnmounted(() => {
           </section>
 
           <form class="mt-5" @submit.prevent="submitAndShowResult">
-            <ParameterForm v-model="values" :method="selected" :schema="schema" />
+            <ParameterForm v-model="values" :language="language" :method="selected" :schema="schema" />
 
             <div
               v-if="formError"
