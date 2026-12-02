@@ -53,6 +53,9 @@ const {
 const homeHref = import.meta.env.BASE_URL;
 const mobileSection = ref<'methods' | 'builder' | 'results'>('methods');
 const resultTab = ref<'request' | 'response'>('request');
+const language = ref(localStorage.getItem('bot-studio.language') === 'en' ? 'en' : 'zh-CN');
+const tr = (en: string, zh: string) => language.value === 'en' ? en : zh;
+watchEffect(() => { document.documentElement.lang = language.value; localStorage.setItem('bot-studio.language', language.value); });
 const mobileSections = [
   { id: 'methods', label: 'Methods' },
   { id: 'builder', label: 'Request' },
@@ -183,6 +186,7 @@ onUnmounted(() => {
         </a>
 
         <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <button type="button" class="icon-button" @click="language = language === 'en' ? 'zh-CN' : 'en'" :aria-label="tr('Switch language', '切换语言')">{{ language === 'en' ? '中' : 'EN' }}</button>
           <button
             type="button"
             class="group/theme icon-button relative"
@@ -238,7 +242,7 @@ onUnmounted(() => {
         :aria-pressed="mobileSection === section.id"
         @click="setMobileSection(section.id)"
       >
-        {{ section.label }}
+        {{ tr(section.label, section.id === 'methods' ? '方法' : section.id === 'builder' ? '请求' : '响应') }}
       </button>
     </nav>
 
@@ -247,16 +251,16 @@ onUnmounted(() => {
       class="mx-auto flex w-full max-w-[1680px] flex-col items-center gap-3 p-10 text-center"
     >
       <TriangleAlert class="text-signal-red h-8 w-8" />
-      <h2 class="text-2xl leading-none font-black tracking-normal">Something went wrong</h2>
+      <h2 class="text-2xl leading-none font-black tracking-normal">{{ tr('Something went wrong', '发生错误') }}</h2>
       <p class="text-ink-700 dark:text-paper-300 max-w-md text-sm leading-7">
-        Bot Studio hit an unexpected error and can't continue safely. Reloading should fix it.
+        {{ tr("Bot Studio hit an unexpected error and can't continue safely. Reloading should fix it.", '发生意外错误，无法安全继续。请重新加载页面。') }}
       </p>
       <button
         type="button"
         class="border-signal-blue from-signal-blue to-signal-blueHover text-paper-50 hover:shadow-glow dark:border-signal-blueDark dark:from-signal-blueDark dark:to-signal-blueBright dark:hover:shadow-glowDark mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border bg-linear-to-r px-4 font-black transition-all duration-200 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
         @click="reloadPage"
       >
-        Reload
+        {{ tr('Reload', '重新加载') }}
       </button>
     </main>
 
@@ -286,18 +290,18 @@ onUnmounted(() => {
           <div class="border-ink-950/8 dark:border-paper-50/8 border-b pb-5">
             <div class="flex min-w-0 items-start justify-between gap-3">
               <div class="min-w-0">
-                <p class="section-kicker mb-2">Method workspace</p>
+                <p class="section-kicker mb-2">{{ tr('Method workspace', '方法工作区') }}</p>
                 <h2
                   class="text-2xl leading-tight font-bold tracking-tight wrap-break-word sm:text-3xl"
                 >
-                  {{ selected?.name || 'Select a method' }}
+                  {{ selected?.name || tr('Select a method', '请选择 API 方法') }}
                 </h2>
                 <ExpandableText
                   tag="p"
                   class="text-ink-700 dark:text-paper-300 mt-3 max-w-4xl text-sm leading-7"
                   :text="
                     selected?.description ||
-                    'Search or browse the generated Telegram Bot API schema, then choose a method to build a request.'
+                    tr('Search or browse the generated Telegram Bot API schema, then choose a method to build a request.', '搜索或浏览 Telegram Bot API，选择方法以构建请求。')
                   "
                   :lines="3"
                 />
@@ -335,7 +339,7 @@ onUnmounted(() => {
                 :disabled="!selected || response.status === 'loading'"
               >
                 <Send class="h-4 w-4" />
-                {{ response.status === 'loading' ? 'Sending...' : 'Submit to Telegram' }}
+                {{ response.status === 'loading' ? tr('Sending...', '发送中…') : tr('Submit to Telegram', '发送至 Telegram') }}
               </button>
             </div>
           </form>
@@ -360,7 +364,7 @@ onUnmounted(() => {
       class="text-ink-700 dark:text-paper-300 mx-auto mt-5 flex w-full max-w-[1680px] flex-col items-center justify-center gap-2 px-6 pb-5 text-center text-xs font-medium sm:flex-row sm:justify-between sm:text-left"
     >
       <div>
-        Powered by
+        {{ tr('Powered by', '原项目作者') }}
         <a
           class="text-signal-blueHover dark:text-signal-blueDark dark:hover:text-signal-blueBright font-black hover:underline"
           href="https://github.com/telefunction"
@@ -375,9 +379,9 @@ onUnmounted(() => {
       <div
         class="flex flex-nowrap items-center justify-center gap-2 font-mono text-xs tracking-normal whitespace-nowrap uppercase"
       >
-        <span>{{ schema?.methodCount || 0 }} methods</span>
+        <span>{{ schema?.methodCount || 0 }} {{ tr('methods', '个方法') }}</span>
         <span>·</span>
-        <span>{{ schema?.typeCount || 0 }} types</span>
+        <span>{{ schema?.typeCount || 0 }} {{ tr('types', '种类型') }}</span>
       </div>
     </footer>
   </div>
