@@ -62,6 +62,20 @@ const mobileSections = [
   { id: 'results', label: 'Response' },
 ] as const;
 
+const quickMethods = [
+  { name: 'getMe', en: 'Validate token', zh: '验证 Token' },
+  { name: 'getWebhookInfo', en: 'Check webhook', zh: '检查 Webhook' },
+  { name: 'getUpdates', en: 'Inspect updates', zh: '查看消息更新' },
+  { name: 'sendMessage', en: 'Test notification', zh: '测试通知' },
+];
+function openQuickMethod(name: string) {
+  const method = schema.value?.methods.find((item) => item.name === name);
+  if (method) {
+    window.history.pushState(null, '', method.name);
+    onSelectMethod(method);
+  }
+}
+
 function onSelectMethod(method: Parameters<typeof selectMethod>[0]) {
   selectMethod(method);
   mobileSection.value = 'builder';
@@ -321,6 +335,21 @@ onUnmounted(() => {
           </div>
 
           <TokenBox v-model="token" :method-name="selected?.name" />
+
+          <section class="mt-5 rounded-xl border p-3">
+            <h3 class="text-sm font-bold">{{ tr('Quick notification setup', '通知快速配置') }}</h3>
+            <div class="mt-2 flex flex-wrap gap-2">
+              <button v-for="item in quickMethods" :key="item.name" type="button"
+                class="rounded-lg border px-3 py-2 text-xs font-semibold"
+                :disabled="loadingSchema || response.status === 'loading'"
+                @click="openQuickMethod(item.name)">
+                {{ tr(item.en, item.zh) }}
+              </button>
+            </div>
+            <p class="mt-2 text-xs leading-5">
+              {{ tr('Check webhook first. Only inspect updates if no webhook or other polling client is active. Do not set an offset to acknowledge updates.', '先检查 Webhook。仅在没有 Webhook 或其他轮询客户端时查看更新，不要设置 offset 确认更新。') }}
+            </p>
+          </section>
 
           <form class="mt-5" @submit.prevent="submitAndShowResult">
             <ParameterForm v-model="values" :method="selected" :schema="schema" />
