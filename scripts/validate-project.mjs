@@ -64,7 +64,7 @@ if (checkDocsSchema) {
     throw new Error('docs/schema/bot-api.json is missing. Run npm run build.');
   }
 
-  if (copyJson !== schemaJson) {
+  if (JSON.stringify(JSON.parse(copyJson)) !== JSON.stringify(schema)) {
     throw new Error(
       'docs/schema/bot-api.json is out of sync with public/schema/bot-api.json. Run npm run build.',
     );
