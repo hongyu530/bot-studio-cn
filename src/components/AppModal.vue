@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { uiText } from '@/lib/uiLanguage';
 import { nextTick, onBeforeUnmount, useId, useTemplateRef, watch } from 'vue';
 import { X } from '@lucide/vue';
 import { useFocusTrap } from '@/composables/useFocusTrap';
@@ -69,8 +70,8 @@ const { onKeydown } = useFocusTrap(dialogRef, close);
               <button
                 type="button"
                 class="modal-close"
-                aria-label="Close"
-                title="Close"
+                :aria-label="uiText('Close', '关闭')"
+                :title="uiText('Close', '关闭')"
                 @click="close"
               >
                 <X class="h-5 w-5" />
