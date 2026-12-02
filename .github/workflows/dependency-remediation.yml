@@ -5,7 +5,7 @@ on:
       - '.github/workflows/dependency-remediation.yml'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   remediate:
     runs-on: ubuntu-latest
@@ -33,3 +33,15 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npm run validate:pages
+      - name: Commit verified dependency update to development branch only
+        if: github.ref == 'refs/heads/feature/chinese-localization'
+        run: |
+          echo 'cc690d1b4003caafa9265d6da40199b601e18ffd3439549ddd239299b2c067f9  package-lock.json' | sha256sum -c -
+          echo 'dac271448e39b2c553b8dbe9779f1690bad068568172299ee8f6f3a5f2734406  package.json' | sha256sum -c -
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add package.json package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'security: apply verified dependency remediation'
+            git push origin HEAD:feature/chinese-localization
+          fi
