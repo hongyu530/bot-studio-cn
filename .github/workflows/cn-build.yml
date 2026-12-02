@@ -15,6 +15,15 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - name: Dependency audit (all dependencies)
+        run: npm audit --json > audit.json || test -s audit.json
+      - name: Upload dependency audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-audit
+          path: audit.json
+      - name: Block high and critical dependency vulnerabilities
+        run: npm audit --audit-level=high
       - run: npm run lint
       - run: npm run build
       - run: npm run validate:pages
