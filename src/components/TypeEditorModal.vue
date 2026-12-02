@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { uiText } from '@/lib/uiLanguage';
 import { computed, ref, watch } from 'vue';
 import { Check, Wand2 } from '@lucide/vue';
 import type { TelegramParameter, TelegramSchema } from '@/types/schema';
@@ -60,7 +61,7 @@ function cancel() {
 </script>
 
 <template>
-  <AppModal v-model:open="open" :title="displayName(parameter.name)" eyebrow="Visual builder">
+  <AppModal v-model:open="open" :title="displayName(parameter.name)" :eyebrow="uiText('Visual builder', '可视化编辑器')">
     <template #icon><Wand2 class="h-5 w-5" /></template>
     <template #title
       ><FieldMeta :name="displayName(parameter.name)" :type="parameter.type" size="lg"
@@ -73,15 +74,15 @@ function cancel() {
       :depth="0"
       :visited="[]"
     />
-    <p v-else class="py-12 text-center text-sm">Preparing the builder…</p>
+    <p v-else class="py-12 text-center text-sm">{{ uiText('Preparing the builder…', '正在准备编辑器…') }}</p>
     <template #footer>
       <p class="text-ink-700 dark:text-paper-300 hidden text-xs sm:block">
-        <span class="text-signal-red">*</span> Required fields
+        <span class="text-signal-red">*</span> {{ uiText('Required fields', '必填字段') }}
       </p>
       <div class="ml-auto flex items-center gap-2">
-        <button type="button" class="modal-secondary" @click="cancel">Cancel</button>
+        <button type="button" class="modal-secondary" @click="cancel">{{ uiText('Cancel', '取消') }}</button>
         <button type="button" class="modal-primary" @click="save">
-          <Check class="h-4 w-4" /> Save to field
+          <Check class="h-4 w-4" /> {{ uiText('Save to field', '保存到字段') }}
         </button>
       </div>
     </template>
