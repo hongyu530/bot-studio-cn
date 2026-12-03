@@ -10,6 +10,7 @@ import {
   watch,
 } from 'vue';
 import { ChevronDown } from '@lucide/vue';
+import { uiLanguage } from '@/lib/uiLanguage';
 
 const props = withDefaults(
   defineProps<{
@@ -19,7 +20,7 @@ const props = withDefaults(
     tag?: string;
     iconOnly?: boolean;
   }>(),
-  { lines: 3, tag: 'p', iconOnly: false },
+  { language: undefined, lines: 3, tag: 'p', iconOnly: false },
 );
 
 const clampClasses: Record<number, string> = {
@@ -154,8 +155,8 @@ watch(
         "
         :aria-expanded="expanded"
         :aria-controls="textId"
-        :aria-label="props.language === 'en' ? (expanded ? 'Show less' : 'Show more') : (expanded ? '收起' : '展开')"
-        :title="props.language === 'en' ? (expanded ? 'Show less' : 'Show more') : (expanded ? '收起' : '展开')"
+        :aria-label="(props.language || uiLanguage) === 'en' ? (expanded ? 'Show less' : 'Show more') : (expanded ? '收起' : '展开')"
+        :title="(props.language || uiLanguage) === 'en' ? (expanded ? 'Show less' : 'Show more') : (expanded ? '收起' : '展开')"
         @click="toggle"
       >
         <ChevronDown

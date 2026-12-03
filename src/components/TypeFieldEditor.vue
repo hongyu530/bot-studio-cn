@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { uiText } from '@/lib/uiLanguage';
+import { schemaText, uiText } from '@/lib/uiLanguage';
 import { computed, ref, useId, watch } from 'vue';
 import { ChevronDown, FileJson, MoveDown, MoveUp, Plus, Trash2, Upload } from '@lucide/vue';
 import type { TelegramParameter, TelegramSchema } from '@/types/schema';
@@ -505,6 +505,14 @@ function setUnionValue(value: unknown) {
   />
 
   <div v-else-if="node.kind === 'custom'" class="tree-list min-w-0">
+    <ExpandableText
+      v-if="node.type.description"
+      icon-only
+      tag="p"
+      :text="schemaText(node.type)"
+      :lines="2"
+      :class="fieldDescriptionClass"
+    />
     <div
       v-for="entry in customFieldEntries"
       :key="entry.field.name"
@@ -556,7 +564,7 @@ function setUnionValue(value: unknown) {
               v-if="entry.field.description"
               icon-only
               tag="p"
-              :text="entry.field.description"
+              :text="schemaText(entry.field)"
               :lines="2"
               :class="fieldDescriptionClass"
             />
@@ -799,7 +807,7 @@ function setUnionValue(value: unknown) {
     <div
       v-if="renderableBranchIndices.length > 1"
       role="group"
-      :aria-label="`${field ? displayName(field.name) : 'Value'} type`"
+      :aria-label="`${field ? displayName(field.name) : uiText('Value', '值')} ${uiText('type', '类型')}`"
       class="tree-variant-list mb-3 flex scrollbar-none gap-1 overflow-x-auto rounded-lg p-1"
     >
       <button

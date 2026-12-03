@@ -1,4 +1,14 @@
-# Contributing
+# 参与贡献 / Contributing
+
+## 中文说明
+
+运行 `npm ci` 安装依赖，使用 `npm run dev` 启动本地服务。提交前运行 `npm run lint`、`npm run build`、`npm run validate:pages` 和 `npm audit --audit-level=high`。
+
+`public/schema/bot-api.json` 保存 Telegram Bot API 的英文原文和 `descriptionZh` 中文说明。方法名、参数名、类型名及 JSON 键名必须保持原样。更新上游文档时运行 `npm run schema:update`；生成器仅保留英文原文未变的译文。为新增或变化的说明补译后，用 `npm run validate` 检查覆盖率。构建会将接口定义复制到 `docs/schema/bot-api.json`。
+
+在功能分支提交并通过检查后再考虑合并到 `main`；GitHub Pages 只从 `main` 发布。
+
+## English
 
 Glad you're interested — we'd love your help improving Bot Studio.
 

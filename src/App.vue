@@ -20,7 +20,7 @@ import ResultRail from '@/components/ResultRail.vue';
 import ToastStack from '@/components/ToastStack.vue';
 import NotFoundView from '@/components/NotFoundView.vue';
 import PrivacyNoticeModal from '@/components/PrivacyNoticeModal.vue';
-import { uiLanguage } from '@/lib/uiLanguage';
+import { schemaText, uiLanguage } from '@/lib/uiLanguage';
 import { useTelegramStudio } from '@/composables/useTelegramStudio';
 import { navigateOnClick } from '@/lib/navigation';
 import { getCookie, PRIVACY_NOTICE_COOKIE } from '@/lib/cookies';
@@ -173,7 +173,7 @@ const themeIcon = computed(() =>
   theme.value === 'dark' ? Moon : theme.value === 'light' ? Sun : Monitor,
 );
 const themeLabel = computed(() =>
-  theme.value === 'dark' ? 'Dark' : theme.value === 'light' ? 'Light' : 'System',
+  theme.value === 'dark' ? tr('Dark', '深色') : theme.value === 'light' ? tr('Light', '浅色') : tr('System', '跟随系统'),
 );
 
 const themeOrder = ['system', 'light', 'dark'];
@@ -233,7 +233,7 @@ onUnmounted(() => {
         <a
           :href="homeHref"
           class="group focus-visible:ring-signal-blue/15 dark:focus-visible:ring-signal-blueDark/25 flex min-w-0 items-center gap-3 rounded-lg transition focus:outline-none focus-visible:ring-4"
-          aria-label="Bot Studio home"
+          :aria-label="tr('Bot Studio home', 'Bot Studio 首页')"
           @click="onLogoClick"
         >
           <div class="relative shrink-0">
@@ -262,12 +262,12 @@ onUnmounted(() => {
         </a>
 
         <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <button type="button" class="icon-button" @click="language = language === 'en' ? 'zh-CN' : 'en'" :aria-label="tr('Switch language', '切换语言')">{{ language === 'en' ? '中' : 'EN' }}</button>
+          <button type="button" class="icon-button" :aria-label="tr('Switch language', '切换语言')" @click="language = language === 'en' ? 'zh-CN' : 'en'">{{ language === 'en' ? '中' : 'EN' }}</button>
           <button
             type="button"
             class="group/theme icon-button relative"
-            :aria-label="`Theme: ${themeLabel}. Click to switch.`"
-            :title="`Theme: ${themeLabel}. Click to switch.`"
+            :aria-label="tr(`Theme: ${themeLabel}. Click to switch.`, `主题：${themeLabel}。点击切换。`)"
+            :title="tr(`Theme: ${themeLabel}. Click to switch.`, `主题：${themeLabel}。点击切换。`)"
             @click="cycleTheme"
           >
             <component :is="themeIcon" class="h-4 w-4" />
@@ -281,8 +281,8 @@ onUnmounted(() => {
           <button
             type="button"
             class="icon-button"
-            title="Privacy & security notice"
-            aria-label="Privacy & security notice"
+            :title="tr('Privacy & security notice', '隐私与安全说明')"
+            :aria-label="tr('Privacy & security notice', '隐私与安全说明')"
             @click="privacyNoticeOpen = true"
           >
             <TriangleAlert class="h-4 w-4" />
@@ -293,7 +293,7 @@ onUnmounted(() => {
             target="_blank"
             rel="noreferrer"
             title="telefunction"
-            aria-label="View Bot Studio source on GitHub"
+            :aria-label="tr('View Bot Studio source on GitHub', '在 GitHub 查看 Bot Studio 源码')"
           >
             <CodeXml class="h-4 w-4" />
           </a>
@@ -303,7 +303,7 @@ onUnmounted(() => {
 
     <nav
       class="border-ink-950/8 dark:border-paper-50/8 sticky top-[65px] z-20 mx-auto grid w-full max-w-[1680px] grid-cols-3 gap-1 border-b bg-(--page-bg)/95 px-3 py-2 backdrop-blur-md xl:hidden"
-      aria-label="Workspace sections"
+      :aria-label="tr('Workspace sections', '工作区分区')"
     >
       <button
         v-for="section in mobileSections"
@@ -345,9 +345,9 @@ onUnmounted(() => {
       class="mx-auto grid w-full max-w-[1680px] grid-cols-1 items-start gap-4 p-3 sm:gap-5 sm:p-5 xl:grid-cols-[17rem_minmax(0,1.45fr)_minmax(22rem,0.9fr)] xl:p-6"
     >
       <MethodSidebar
-        :language="language"
         v-model:search="search"
         v-model:category="category"
+        :language="language"
         :class="mobileSection === 'methods' ? '' : 'hidden xl:block'"
         :categories="categories"
         :methods="filteredMethods"
@@ -358,8 +358,8 @@ onUnmounted(() => {
 
       <section :class="[mobileSection === 'builder' ? '' : 'hidden xl:block', 'panel p-4 sm:p-6']">
         <NotFoundView
-          :language="language"
           v-if="notFound"
+          :language="language"
           :path="notFoundPath"
           :suggestions="notFoundSuggestions"
           @select="onSelectMethod"
@@ -379,7 +379,7 @@ onUnmounted(() => {
                   tag="p"
                   class="text-ink-700 dark:text-paper-300 mt-3 max-w-4xl text-sm leading-7"
                   :text="
-                    (language !== 'en' && selected ? methodNamesZh[selected.name] + '。' : '') + (selected?.description ||
+                    (language !== 'en' && selected ? methodNamesZh[selected.name] + '。' : '') + (selected ? schemaText(selected) :
                     tr('Search or browse the generated Telegram Bot API schema, then choose a method to build a request.', '搜索或浏览 Telegram Bot API，选择方法以构建请求。'))
                   "
                   :lines="3"
@@ -392,7 +392,7 @@ onUnmounted(() => {
                 "
                 target="_blank"
                 rel="noreferrer"
-                title="Official docs"
+                :title="tr('Official docs', '官方文档')"
               >
                 ↗
               </a>
@@ -417,7 +417,8 @@ onUnmounted(() => {
           <section class="mt-5 rounded-xl border p-3">
             <h3 class="text-sm font-bold">{{ tr('Quick notification setup', '通知快速配置') }}</h3>
             <div class="mt-2 flex flex-wrap gap-2">
-              <button v-for="item in quickMethods" :key="item.name" type="button"
+              <button
+v-for="item in quickMethods" :key="item.name" type="button"
                 class="rounded-lg border px-3 py-2 text-xs font-semibold"
                 :disabled="loadingSchema || response.status === 'loading'"
                 @click="openQuickMethod(item.name)">
@@ -469,9 +470,9 @@ onUnmounted(() => {
       </section>
 
       <ResultRail
-        :language="language"
         v-model:request-json="requestJson"
         v-model:active-tab="resultTab"
+        :language="language"
         :class="mobileSection === 'results' ? '' : 'hidden xl:block'"
         :request-error="requestJsonError"
         :response="displayResponse"
@@ -493,7 +494,7 @@ onUnmounted(() => {
           href="https://github.com/telefunction"
           target="_blank"
           rel="noreferrer"
-          aria-label="Telefunction on GitHub"
+          :aria-label="tr('Telefunction on GitHub', '在 GitHub 查看 Telefunction')"
         >
           @Telefunction
         </a>

@@ -1,5 +1,11 @@
 # Bot Studio
 
+> Bot Studio CN 是浏览器中的 Telegram Bot API 调试工具，支持中文与英文切换。接口说明、参数说明、类型和字段说明提供中文译文；API 标识符和请求 JSON 键名保持原样。
+
+项目代码：https://github.com/hongyu530/bot-studio-cn
+
+## English
+
 > Bot Studio is a browser-based Telegram Bot API workspace for exploring methods, building request payloads, and sending test calls directly to Telegram.
 
 Bot Studio runs entirely client-side — your bot token is only ever used to call `https://api.telegram.org` directly from your browser and is never stored or sent anywhere else.

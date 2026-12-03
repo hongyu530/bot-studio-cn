@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { uiText } from '@/lib/uiLanguage';
+import { schemaText, uiText } from '@/lib/uiLanguage';
 import { computed, defineAsyncComponent, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { Upload, Wand2, X } from '@lucide/vue';
 import type { FileValue, ParamValue, TelegramParameter, TelegramSchema } from '@/types/schema';
@@ -90,7 +90,7 @@ function onFile(event: Event) {
     <ExpandableText
       tag="blockquote"
       class="field-description mt-3 min-h-5 rounded-md border-s-4 p-1 ps-2 text-xs leading-5 italic"
-      :text="parameter.description"
+      :text="schemaText(parameter)"
       :lines="2"
     />
 
@@ -111,7 +111,7 @@ function onFile(event: Event) {
       <FieldControl
         v-model="fileState.text"
         :label="displayName(parameter.name)"
-        placeholder="file_id or https://..."
+        :placeholder="uiText('file_id or https://...', 'file_id 或 https://...')"
         :disabled="fileState.mode === 'file'"
       >
         <template #suffix>

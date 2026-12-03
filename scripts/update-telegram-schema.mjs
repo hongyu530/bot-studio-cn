@@ -190,6 +190,20 @@ async function main() {
 
   const currentJson = await readFile(outputPath, 'utf8').catch(() => '');
   const currentSchema = currentJson ? JSON.parse(currentJson) : null;
+  // Keep reviewed translations when the corresponding English source has not changed.
+  for (const kind of ['methods', 'types']) {
+    const previous = new Map((currentSchema?.[kind] || []).map((item) => [item.name, item]));
+    for (const item of schema[kind]) {
+      const old = previous.get(item.name);
+      if (old?.description === item.description) item.descriptionZh = old.descriptionZh;
+      const key = kind === 'methods' ? 'parameters' : 'fields';
+      const oldFields = new Map((old?.[key] || []).map((field) => [field.name, field]));
+      for (const field of item[key]) {
+        const oldField = oldFields.get(field.name);
+        if (oldField?.description === field.description) field.descriptionZh = oldField.descriptionZh;
+      }
+    }
+  }
   const changed = !currentSchema || comparableSchema(currentSchema) !== comparableSchema(schema);
 
   const nextJson = `${JSON.stringify(schema, null, 2)}\n`;

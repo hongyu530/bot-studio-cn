@@ -1,5 +1,5 @@
 import { methodNamesZh } from '@/lib/methodNamesZh';
-import { uiText } from '@/lib/uiLanguage';
+import { schemaText, uiText } from '@/lib/uiLanguage';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import type {
   Notice,
@@ -58,7 +58,9 @@ export function useTelegramStudio() {
         method.name.toLowerCase().includes(query) ||
         (methodNamesZh[method.name] || '').toLowerCase().includes(query) ||
         method.description.toLowerCase().includes(query) ||
-        method.parameters.some((parameter) => parameter.name.toLowerCase().includes(query));
+        (method.descriptionZh || '').toLowerCase().includes(query) ||
+        method.parameters.some((parameter) => parameter.name.toLowerCase().includes(query) ||
+          (parameter.descriptionZh || '').toLowerCase().includes(query));
       return categoryMatch && queryMatch;
     });
   });
@@ -142,7 +144,7 @@ export function useTelegramStudio() {
     try {
       payload = readRequestPayload();
     } catch (error) {
-      requestJsonError.value = error instanceof Error ? error.message : uiText('Invalid request JSON.', '请求 JSON 无效。');
+      requestJsonError.value = uiText(error instanceof Error ? error.message : 'Invalid request JSON.', '请求 JSON 格式无效。');
       return;
     }
 
@@ -272,7 +274,7 @@ export function useTelegramStudio() {
       metaDescriptionEl.setAttribute(
         'content',
         method
-          ? method.description ||
+          ? schemaText(method) ||
               `Build and test the Telegram Bot API "${method.name}" method with Bot Studio.`
           : defaultDescription,
       );
@@ -319,10 +321,10 @@ export function useTelegramStudio() {
       const res = await fetch(`${import.meta.env.BASE_URL}schema/bot-api.json`, {
         cache: 'no-store',
       });
-      if (!res.ok) throw new Error(`Failed to fetch schema (HTTP ${res.status}).`);
+      if (!res.ok) throw new Error(uiText(`Failed to fetch schema (HTTP ${res.status}).`, `获取接口定义失败（HTTP ${res.status}）。`));
       const nextSchema = (await res.json()) as TelegramSchema;
       if (!Array.isArray(nextSchema.methods) || nextSchema.methods.length === 0)
-        throw new Error('No Telegram methods found.');
+        throw new Error(uiText('No Telegram methods found.', '未找到 Telegram API 方法。'));
       schema.value = nextSchema;
       // Deep-link support: if the page was loaded (or hard-refreshed) at
       // `/methodName`, land on that method already selected instead of
@@ -355,7 +357,7 @@ export function useTelegramStudio() {
     try {
       requestPayload = payloadForSubmit();
     } catch (error) {
-      formError.value = error instanceof Error ? error.message : uiText('Invalid request JSON.', '请求 JSON 无效。');
+      formError.value = uiText(error instanceof Error ? error.message : 'Invalid request JSON.', '请求 JSON 格式无效。');
       requestJsonError.value = formError.value;
       notify('warning', uiText('Invalid request JSON', '请求 JSON 无效'), formError.value);
       return;
@@ -430,7 +432,7 @@ export function useTelegramStudio() {
       notify(
         'error',
         uiText('Copy failed', '复制失败'),
-        error instanceof Error ? error.message : `Could not copy ${label.toLowerCase()}.`,
+        uiText(error instanceof Error ? error.message : `Could not copy ${label.toLowerCase()}.`, `无法复制 ${label}。`),
       );
     }
   }

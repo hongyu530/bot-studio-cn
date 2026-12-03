@@ -29,6 +29,16 @@ if (schema.methodCount !== schema.methods.length || schema.typeCount !== schema.
 }
 
 const methodNames = new Set();
+let translatedDescriptions = 0;
+let expectedDescriptions = 0;
+function checkDescription(item, location) {
+  if (!item.description?.trim()) return;
+  expectedDescriptions++;
+  if (typeof item.descriptionZh !== 'string' || !/\p{Script=Han}/u.test(item.descriptionZh)) {
+    throw new Error(`Missing Chinese description: ${location}`);
+  }
+  translatedDescriptions++;
+}
 for (const method of schema.methods) {
   if (!method.name || !Array.isArray(method.parameters)) {
     throw new Error(`Invalid method entry: ${JSON.stringify(method)}`);
@@ -38,11 +48,13 @@ for (const method of schema.methods) {
     throw new Error(`Duplicate method entry: ${method.name}`);
   }
   methodNames.add(method.name);
+  checkDescription(method, method.name);
 
   for (const parameter of method.parameters) {
     if (!parameter.name || typeof parameter.required !== 'boolean') {
       throw new Error(`Invalid parameter in ${method.name}: ${JSON.stringify(parameter)}`);
     }
+    checkDescription(parameter, `${method.name}.${parameter.name}`);
   }
 }
 
@@ -56,6 +68,30 @@ for (const type of schema.types) {
     throw new Error(`Duplicate type entry: ${type.name}`);
   }
   typeNames.add(type.name);
+  checkDescription(type, type.name);
+  for (const field of type.fields) {
+    if (!field.name || typeof field.required !== 'boolean') {
+      throw new Error(`Invalid field in ${type.name}: ${JSON.stringify(field)}`);
+    }
+    checkDescription(field, `${type.name}.${field.name}`);
+  }
+}
+
+// Translated prose must retain references to Telegram's literal API identifiers.
+const identifiers = new Set([...methodNames, ...typeNames]);
+for (const item of [...schema.methods, ...schema.types]) {
+  for (const field of item.parameters || item.fields) identifiers.add(field.name);
+}
+for (const item of [...schema.methods, ...schema.types]) {
+  for (const entry of [item, ...(item.parameters || item.fields)]) {
+    const referenced = new Set(entry.description.match(/[A-Za-z_][A-Za-z0-9_]*/g) || []);
+    for (const identifier of referenced) {
+      if (identifier.length <= 3 || !/[A-Z_]/.test(identifier) || !identifiers.has(identifier)) continue;
+      if (!entry.descriptionZh?.includes(identifier)) {
+        throw new Error(`Chinese description for ${item.name}.${entry.name} loses API identifier ${identifier}.`);
+      }
+    }
+  }
 }
 
 if (checkDocsSchema) {
@@ -71,4 +107,4 @@ if (checkDocsSchema) {
   }
 }
 
-console.log(`Validated ${schema.methods.length} methods and ${schema.types.length} types.`);
+console.log(`Validated ${schema.methods.length} methods, ${schema.types.length} types, and ${translatedDescriptions}/${expectedDescriptions} Chinese descriptions.`);

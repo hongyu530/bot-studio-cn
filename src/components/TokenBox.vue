@@ -17,7 +17,7 @@ const hasToken = computed(() => token.value.trim().length > 0);
         <div class="flex flex-wrap items-center justify-between gap-2">
           <label id="token-label" for="tokenInput" class="font-bold">{{ tr('Bot token', '机器人 Token') }}</label>
           <span v-if="hasToken" class="token-status token-status--filled"
-            ><span class="h-1.5 w-1.5 rounded-full bg-current" />Token added</span
+            ><span class="h-1.5 w-1.5 rounded-full bg-current" />{{ tr('Token added', '已添加 Token') }}</span
           >
         </div>
         <p class="text-ink-700 dark:text-paper-300 mt-1 text-xs leading-5">

@@ -124,7 +124,7 @@ watch(
             v-else-if="response.status === 'failed' || String(response.status).startsWith('HTTP')"
             class="h-3.5 w-3.5"
           />
-          {{ response.status }}
+          {{ response.status === 'waiting' ? tr('waiting', '等待中') : response.status === 'loading' ? tr('loading', '请求中') : response.status === 'ok' ? tr('ok', '成功') : response.status === 'failed' ? tr('failed', '失败') : response.status }}
         </span>
       </div>
 

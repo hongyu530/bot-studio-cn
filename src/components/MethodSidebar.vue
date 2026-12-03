@@ -4,6 +4,7 @@ import { computed, onUnmounted, ref, watch } from 'vue';
 import { Search, SlidersHorizontal } from '@lucide/vue';
 import type { TelegramMethod } from '@/types/schema';
 import { navigateOnClick } from '@/lib/navigation';
+import { categoryText, schemaText } from '@/lib/uiLanguage';
 
 const props = defineProps<{
   language?: string;
@@ -102,7 +103,7 @@ onUnmounted(cancelPendingGrowth);
         class="min-w-0 flex-1 bg-transparent text-sm font-bold outline-none"
         :aria-label="tr('Category', '分类')"
       >
-        <option v-for="item in categories" :key="item">{{ item }}</option>
+        <option v-for="item in categories" :key="item" :value="item">{{ categoryText(item) }}</option>
       </select>
     </div>
 
@@ -125,7 +126,7 @@ onUnmounted(cancelPendingGrowth);
       >
         <strong class="block truncate text-sm font-black">{{ method.name }}</strong>
         <span class="text-ink-700 dark:text-paper-300 mt-1 block truncate text-xs leading-5">
-          {{ language === 'en' ? (method.description || 'No description available.') : (methodNamesZh[method.name] || method.description) }}
+          {{ language === 'en' ? (method.description || 'No description available.') : (methodNamesZh[method.name] || schemaText(method)) }}
         </span>
       </a>
       <div v-if="!loading && methods.length === 0" class="empty-pane">
