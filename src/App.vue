@@ -289,7 +289,7 @@ onUnmounted(() => {
           </button>
           <a
             class="icon-button"
-            href="https://github.com/telefunction/bot-studio"
+            href="https://github.com/hongyu530/bot-studio-cn"
             target="_blank"
             rel="noreferrer"
             title="telefunction"

@@ -22,4 +22,5 @@ Bot Studio runs entirely client-side — your bot token is only ever used to cal
 ## Docs
 
 - [Telegram Bot API reference](https://core.telegram.org/bots/api): the official API this tool is built against.
-- [Project source](https://github.com/telefunction/bot-studio): source code and the schema-update workflow.
+- [Project source](https://github.com/hongyu530/bot-studio-cn): Chinese edition source code and schema-update workflow.
+- [Upstream Bot Studio](https://github.com/telefunction/bot-studio): original project.
