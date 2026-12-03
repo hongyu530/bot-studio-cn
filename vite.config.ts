@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, type Plugin, type ResolvedConfig } from 'vite';
 
 const FONT_EXTENSIONS = /\.(?:ttf|woff2?|otf)$/i;
-const SITE_URL = 'https://telefunction.github.io/bot-studio/';
+const SITE_URL = 'https://hongyu530.github.io/bot-studio-cn/';
 
 function resolveOutDir(config: ResolvedConfig): string {
   return path.isAbsolute(config.build.outDir)

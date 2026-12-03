@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://telefunction.github.io/bot-studio/sitemap.xml
+Sitemap: https://hongyu530.github.io/bot-studio-cn/sitemap.xml

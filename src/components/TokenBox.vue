@@ -2,7 +2,8 @@
 import { Eye, EyeOff, KeyRound, Lock } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
-defineProps<{ methodName?: string }>();
+const props = defineProps<{ methodName?: string; language?: string }>();
+const tr = (en: string, zh: string) => props.language === 'en' ? en : zh;
 const token = defineModel<string>({ required: true });
 const visible = ref(false);
 const hasToken = computed(() => token.value.trim().length > 0);
@@ -14,13 +15,13 @@ const hasToken = computed(() => token.value.trim().length > 0);
       <span class="token-symbol" aria-hidden="true"><KeyRound class="h-5 w-5" /></span>
       <div class="min-w-0 flex-1">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <label id="token-label" for="tokenInput" class="font-bold">Bot token</label>
+          <label id="token-label" for="tokenInput" class="font-bold">{{ tr('Bot token', '机器人 Token') }}</label>
           <span v-if="hasToken" class="token-status token-status--filled"
-            ><span class="h-1.5 w-1.5 rounded-full bg-current" />Token added</span
+            ><span class="h-1.5 w-1.5 rounded-full bg-current" />{{ tr('Token added', '已添加 Token') }}</span
           >
         </div>
         <p class="text-ink-700 dark:text-paper-300 mt-1 text-xs leading-5">
-          Your key to the Telegram Bot API
+          {{ tr('Your key to the Telegram Bot API', '访问 Telegram Bot API 的密钥') }}
         </p>
       </div>
     </div>
@@ -39,8 +40,8 @@ const hasToken = computed(() => token.value.trim().length > 0);
       <button
         class="control-suffix-button my-1 me-1 h-auto rounded-lg"
         type="button"
-        :title="visible ? 'Hide token' : 'Show token'"
-        :aria-label="visible ? 'Hide token' : 'Show token'"
+        :title="visible ? tr('Hide token', '隐藏 Token') : tr('Show token', '显示 Token')"
+        :aria-label="visible ? tr('Hide token', '隐藏 Token') : tr('Show token', '显示 Token')"
         :aria-pressed="visible"
         @click="visible = !visible"
       >
@@ -52,7 +53,7 @@ const hasToken = computed(() => token.value.trim().length > 0);
         id="token-privacy"
         class="text-ink-700 dark:text-paper-300 flex items-start gap-1.5 text-xs leading-5"
       >
-        <Lock class="mt-1 h-3 w-3 shrink-0" />Kept in this tab. Sent only to Telegram.
+        <Lock class="mt-1 h-3 w-3 shrink-0" />{{ tr('Kept in this tab. Sent only to Telegram.', '仅保留在当前页面，只发送至 Telegram。') }}
       </p>
       <span
         v-if="methodName"

@@ -3,12 +3,14 @@ export type TelegramParameter = {
   type: string;
   required: boolean;
   description: string;
+  descriptionZh?: string;
 };
 
 export type TelegramMethod = {
   name: string;
   category: string;
   description: string;
+  descriptionZh?: string;
   parameters: TelegramParameter[];
   officialUrl: string;
 };
@@ -17,6 +19,7 @@ export type TelegramType = {
   name: string;
   category: string;
   description: string;
+  descriptionZh?: string;
   fields: TelegramParameter[];
   officialUrl: string;
 };

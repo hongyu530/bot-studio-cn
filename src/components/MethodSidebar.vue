@@ -1,15 +1,19 @@
 <script setup lang="ts">
+import { methodNamesZh } from '@/lib/methodNamesZh';
 import { computed, onUnmounted, ref, watch } from 'vue';
 import { Search, SlidersHorizontal } from '@lucide/vue';
 import type { TelegramMethod } from '@/types/schema';
 import { navigateOnClick } from '@/lib/navigation';
+import { categoryText, schemaText } from '@/lib/uiLanguage';
 
 const props = defineProps<{
+  language?: string;
   methods: TelegramMethod[];
   categories: string[];
   selectedName?: string;
   loading: boolean;
 }>();
+const tr = (en: string, zh: string) => props.language === 'en' ? en : zh;
 
 const search = defineModel<string>('search', { required: true });
 const category = defineModel<string>('category', { required: true });
@@ -69,8 +73,8 @@ onUnmounted(cancelPendingGrowth);
   <aside class="panel overflow-hidden p-3 sm:p-4 xl:sticky xl:top-20">
     <div class="mb-4 flex items-center justify-between px-1">
       <div>
-        <h2 class="text-sm font-bold">Method library</h2>
-        <p class="text-ink-700 dark:text-paper-300 mt-0.5 text-xs">Browse the Bot API</p>
+        <h2 class="text-sm font-bold">{{ tr('Method library', '方法库') }}</h2>
+        <p class="text-ink-700 dark:text-paper-300 mt-0.5 text-xs">{{ tr('Browse the Bot API', '浏览 Bot API') }}</p>
       </div>
       <span
         class="bg-signal-blue/8 text-signal-blueHover dark:bg-signal-blueDark/15 dark:text-signal-blueBright rounded-md px-2 py-1 font-mono text-[0.68rem] font-bold"
@@ -86,7 +90,7 @@ onUnmounted(cancelPendingGrowth);
         v-model="search"
         class="min-w-0 flex-1 bg-transparent text-sm outline-none"
         type="search"
-        placeholder="Search methods, params..."
+        :placeholder="tr('Search methods, params...', '搜索方法、参数…')"
       />
     </div>
 
@@ -97,16 +101,16 @@ onUnmounted(cancelPendingGrowth);
       <select
         v-model="category"
         class="min-w-0 flex-1 bg-transparent text-sm font-bold outline-none"
-        aria-label="Category"
+        :aria-label="tr('Category', '分类')"
       >
-        <option v-for="item in categories" :key="item">{{ item }}</option>
+        <option v-for="item in categories" :key="item" :value="item">{{ categoryText(item) }}</option>
       </select>
     </div>
 
     <div
       class="mt-3 grid max-h-[52vh] auto-rows-min content-start gap-1.5 overflow-y-auto pr-1 xl:max-h-[calc(100dvh-13rem)]"
     >
-      <div v-if="loading" class="empty-pane">Loading Telegram schema...</div>
+      <div v-if="loading" class="empty-pane">{{ tr('Loading Telegram schema...', '正在加载 Telegram API…') }}</div>
       <a
         v-for="method in visibleMethods"
         :key="method.name"
@@ -122,11 +126,11 @@ onUnmounted(cancelPendingGrowth);
       >
         <strong class="block truncate text-sm font-black">{{ method.name }}</strong>
         <span class="text-ink-700 dark:text-paper-300 mt-1 block truncate text-xs leading-5">
-          {{ method.description || 'No description available.' }}
+          {{ language === 'en' ? (method.description || 'No description available.') : (methodNamesZh[method.name] || schemaText(method)) }}
         </span>
       </a>
       <div v-if="!loading && methods.length === 0" class="empty-pane">
-        No methods match this search.
+        {{ tr('No methods match this search.', '没有匹配的方法。') }}
       </div>
     </div>
   </aside>

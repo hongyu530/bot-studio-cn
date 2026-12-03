@@ -1,3 +1,5 @@
+import { methodNamesZh } from '@/lib/methodNamesZh';
+import { schemaText, uiText } from '@/lib/uiLanguage';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import type {
   Notice,
@@ -34,6 +36,13 @@ export function useTelegramStudio() {
   const response = ref<ResponseState>({ status: 'waiting', payload: null, error: '' });
   const notices = ref<Notice[]>([]);
   let noticeId = 0;
+  let requestGeneration = 0;
+  let controller: AbortController | undefined;
+  watch([token, selected], () => {
+    requestGeneration++;
+    controller?.abort();
+    response.value = { status: 'waiting', payload: null, error: '' };
+  }, { flush: 'sync' });
 
   const categories = computed(() => [
     'All',
@@ -47,8 +56,11 @@ export function useTelegramStudio() {
       const queryMatch =
         !query ||
         method.name.toLowerCase().includes(query) ||
+        (methodNamesZh[method.name] || '').toLowerCase().includes(query) ||
         method.description.toLowerCase().includes(query) ||
-        method.parameters.some((parameter) => parameter.name.toLowerCase().includes(query));
+        (method.descriptionZh || '').toLowerCase().includes(query) ||
+        method.parameters.some((parameter) => parameter.name.toLowerCase().includes(query) ||
+          (parameter.descriptionZh || '').toLowerCase().includes(query));
       return categoryMatch && queryMatch;
     });
   });
@@ -132,7 +144,7 @@ export function useTelegramStudio() {
     try {
       payload = readRequestPayload();
     } catch (error) {
-      requestJsonError.value = error instanceof Error ? error.message : 'Invalid request JSON.';
+      requestJsonError.value = uiText(error instanceof Error ? error.message : 'Invalid request JSON.', '请求 JSON 格式无效。');
       return;
     }
 
@@ -242,7 +254,7 @@ export function useTelegramStudio() {
         : null;
     selectMethod(method);
     if (!method && name && typeof document !== 'undefined') {
-      document.title = 'Not found · Bot Studio';
+      document.title = uiText('Not found · Bot Studio', '未找到方法 · Bot Studio');
       metaDescriptionEl?.setAttribute('content', `No Telegram Bot API method matches "${name}".`);
     }
   }
@@ -262,7 +274,7 @@ export function useTelegramStudio() {
       metaDescriptionEl.setAttribute(
         'content',
         method
-          ? method.description ||
+          ? schemaText(method) ||
               `Build and test the Telegram Bot API "${method.name}" method with Bot Studio.`
           : defaultDescription,
       );
@@ -309,10 +321,10 @@ export function useTelegramStudio() {
       const res = await fetch(`${import.meta.env.BASE_URL}schema/bot-api.json`, {
         cache: 'no-store',
       });
-      if (!res.ok) throw new Error(`Failed to fetch schema (HTTP ${res.status}).`);
+      if (!res.ok) throw new Error(uiText(`Failed to fetch schema (HTTP ${res.status}).`, `获取接口定义失败（HTTP ${res.status}）。`));
       const nextSchema = (await res.json()) as TelegramSchema;
       if (!Array.isArray(nextSchema.methods) || nextSchema.methods.length === 0)
-        throw new Error('No Telegram methods found.');
+        throw new Error(uiText('No Telegram methods found.', '未找到 Telegram API 方法。'));
       schema.value = nextSchema;
       // Deep-link support: if the page was loaded (or hard-refreshed) at
       // `/methodName`, land on that method already selected instead of
@@ -321,8 +333,8 @@ export function useTelegramStudio() {
     } catch (error) {
       notify(
         'error',
-        'Failed to load schema',
-        error instanceof Error ? error.message : 'Could not load the Telegram Bot API schema.',
+        uiText('Failed to load schema', '加载接口定义失败'),
+        error instanceof Error ? error.message : uiText('Could not load the Telegram Bot API schema.', '无法加载 Telegram Bot API 定义。'),
       );
     } finally {
       loadingSchema.value = false;
@@ -333,11 +345,11 @@ export function useTelegramStudio() {
     formError.value = '';
     const cleanToken = normalizeToken(token.value);
     if (!selected.value) {
-      formError.value = 'Choose a method first.';
+      formError.value = uiText('Choose a method first.', '请先选择方法。');
       return;
     }
-    if (!cleanToken) {
-      formError.value = 'Bot token is required.';
+    if (!/^[0-9]+:[A-Za-z0-9_-]+$/.test(cleanToken)) {
+      formError.value = uiText('A valid Bot token is required.', '请输入有效的 Bot Token。');
       return;
     }
 
@@ -345,33 +357,42 @@ export function useTelegramStudio() {
     try {
       requestPayload = payloadForSubmit();
     } catch (error) {
-      formError.value = error instanceof Error ? error.message : 'Invalid request JSON.';
+      formError.value = uiText(error instanceof Error ? error.message : 'Invalid request JSON.', '请求 JSON 格式无效。');
       requestJsonError.value = formError.value;
-      notify('warning', 'Invalid request JSON', formError.value);
+      notify('warning', uiText('Invalid request JSON', '请求 JSON 无效'), formError.value);
       return;
     }
 
     const missing = missingRequiredFromPayload(selected.value, requestPayload);
     if (missing.length) {
-      formError.value = `Required parameter missing: ${missing.map((item) => item.name).join(', ')}`;
-      notify('warning', 'Missing parameters', formError.value);
+      formError.value = `${uiText('Required parameter missing', '缺少必填参数')}: ${missing.map((item) => item.name).join(', ')}`;
+      notify('warning', uiText('Missing parameters', '缺少参数'), formError.value);
       return;
     }
 
     if (
       dangerousMethods.has(selected.value.name) &&
-      !window.confirm(`${selected.value.name} can change bot or chat state. Continue?`)
+      !window.confirm(uiText(`${selected.value.name} can change bot or chat state. Continue?`, `${selected.value.name} 可能改变 Bot 或聊天状态，是否继续？`))
     )
       return;
 
+    const requestMethod = selected.value.name;
+    const requestToken = token.value;
+    if (response.value.status === 'loading') return;
+    const generation = ++requestGeneration;
+    controller = new AbortController();
     response.value.status = 'loading';
     response.value.payload = null;
     response.value.error = '';
 
     try {
-      const res = await fetch(`https://api.telegram.org/bot${cleanToken}/${selected.value.name}`, {
+      const res = await fetch(`https://api.telegram.org/bot${cleanToken}/${requestMethod}`, {
         method: 'POST',
         ...buildRequestInitFromPayload(requestPayload),
+        signal: controller.signal,
+        redirect: 'error',
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
       });
       const text = await res.text();
       let payload: unknown;
@@ -380,6 +401,7 @@ export function useTelegramStudio() {
       } catch {
         payload = { ok: false, description: text };
       }
+      if (generation !== requestGeneration || token.value !== requestToken || selected.value?.name !== requestMethod) return;
       response.value.payload = payload;
       const telegramOk =
         typeof payload === 'object' &&
@@ -389,25 +411,28 @@ export function useTelegramStudio() {
       response.value.status = telegramOk ? 'ok' : `HTTP ${res.status}`;
       notify(
         response.value.status === 'ok' ? 'success' : 'error',
-        response.value.status === 'ok' ? 'Request succeeded' : 'Telegram returned an error',
+        response.value.status === 'ok' ? uiText('Request succeeded', '请求成功') : uiText('Telegram returned an error', 'Telegram 返回错误'),
         response.value.status,
       );
-    } catch (error) {
+    } catch {
+      if (generation !== requestGeneration || token.value !== requestToken || selected.value?.name !== requestMethod) return;
       response.value.status = 'failed';
-      response.value.error = error instanceof Error ? error.message : 'Request failed.';
-      notify('error', 'Request failed', response.value.error);
+      response.value.error = uiText('Telegram request failed. Check network connectivity and token.', 'Telegram 请求失败，请检查网络连接和 Token。');
+      notify('error', uiText('Request failed', '请求失败'), response.value.error);
+    } finally {
+      if (generation === requestGeneration) controller = undefined;
     }
   }
 
   async function copy(text: string, label: string) {
     try {
       await navigator.clipboard.writeText(text);
-      notify('success', 'Copied', `${label} copied to clipboard.`);
+      notify('success', uiText('Copied', '已复制'), uiText(`${label} copied to clipboard.`, `${label} 已复制到剪贴板。`));
     } catch (error) {
       notify(
         'error',
-        'Copy failed',
-        error instanceof Error ? error.message : `Could not copy ${label.toLowerCase()}.`,
+        uiText('Copy failed', '复制失败'),
+        uiText(error instanceof Error ? error.message : `Could not copy ${label.toLowerCase()}.`, `无法复制 ${label}。`),
       );
     }
   }

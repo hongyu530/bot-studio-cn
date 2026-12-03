@@ -7,9 +7,11 @@ import { highlightJson } from '@/lib/jsonHighlight';
 import FullscreenModal from '@/components/FullscreenModal.vue';
 
 const props = defineProps<{
+  language?: string;
   requestError: string;
   response: ResponseState;
 }>();
+const tr = (en: string, zh: string) => props.language === 'en' ? en : zh;
 
 const requestJson = defineModel<string>('requestJson', { required: true });
 
@@ -80,7 +82,7 @@ watch(
         <div
           class="bg-paper-100 dark:bg-navy-900 grid grid-cols-2 gap-1 rounded-xl p-1"
           role="group"
-          aria-label="Request and response"
+          :aria-label="tr('Request and response', '请求与响应')"
         >
           <button
             id="request-tab"
@@ -94,7 +96,7 @@ watch(
             "
             @click="activeTab = 'request'"
           >
-            Request
+            {{ tr('Request', '请求') }}
           </button>
           <button
             id="response-tab"
@@ -108,7 +110,7 @@ watch(
             "
             @click="activeTab = 'response'"
           >
-            Response
+            {{ tr('Response', '响应') }}
             <span class="h-1.5 w-1.5 rounded-full" :class="statusClass" />
           </button>
         </div>
@@ -122,16 +124,16 @@ watch(
             v-else-if="response.status === 'failed' || String(response.status).startsWith('HTTP')"
             class="h-3.5 w-3.5"
           />
-          {{ response.status }}
+          {{ response.status === 'waiting' ? tr('waiting', '等待中') : response.status === 'loading' ? tr('loading', '请求中') : response.status === 'ok' ? tr('ok', '成功') : response.status === 'failed' ? tr('failed', '失败') : response.status }}
         </span>
       </div>
 
       <div v-if="activeTab === 'request'" id="request-panel" class="min-w-0">
         <div class="mb-3 flex items-center justify-between gap-3">
           <div>
-            <h3 class="text-sm font-bold">Request JSON</h3>
+            <h3 class="text-sm font-bold">{{ tr('Request JSON', '请求 JSON') }}</h3>
             <p class="text-ink-700 dark:text-paper-300 mt-0.5 text-xs">
-              Edit the payload before sending
+              {{ tr('Edit the payload before sending', '发送前编辑请求内容') }}
             </p>
           </div>
           <div class="flex items-center gap-1.5">
@@ -139,8 +141,8 @@ watch(
               ref="requestMaximizeBtn"
               class="icon-button"
               type="button"
-              title="Maximize request"
-              aria-label="Maximize request"
+              :title="tr('Maximize request', '放大请求')"
+              :aria-label="tr('Maximize request', '放大请求')"
               @click="requestFullscreen = true"
             >
               <Maximize2 class="h-4 w-4" />
@@ -148,8 +150,8 @@ watch(
             <button
               class="icon-button"
               type="button"
-              title="Copy request JSON"
-              aria-label="Copy request JSON"
+              :title="tr('Copy request JSON', '复制请求 JSON')"
+              :aria-label="tr('Copy request JSON', '复制请求 JSON')"
               @click="$emit('copyRequest')"
             >
               <Clipboard class="h-4 w-4" />
@@ -169,7 +171,7 @@ watch(
             v-model="requestJson"
             class="json-editor-box json-editor-input"
             spellcheck="false"
-            aria-label="Request JSON"
+            :aria-label="tr('Request JSON', '请求 JSON')"
             @scroll="syncRequestScroll"
           />
         </div>
@@ -184,9 +186,9 @@ watch(
       <div v-else id="response-panel" class="min-w-0">
         <div class="mb-3 flex items-center justify-between gap-3">
           <div>
-            <h3 class="text-sm font-bold">Telegram response</h3>
+            <h3 class="text-sm font-bold">{{ tr('Telegram response', 'Telegram 响应') }}</h3>
             <p class="text-ink-700 dark:text-paper-300 mt-0.5 text-xs">
-              Result from the selected method
+              {{ tr('Result from the selected method', '所选方法的返回结果') }}
             </p>
           </div>
           <div class="flex items-center gap-1.5">
@@ -194,8 +196,8 @@ watch(
               ref="responseMaximizeBtn"
               class="icon-button"
               type="button"
-              title="Maximize response"
-              aria-label="Maximize response"
+              :title="tr('Maximize response', '放大响应')"
+              :aria-label="tr('Maximize response', '放大响应')"
               :disabled="!responseText"
               @click="responseFullscreen = true"
             >
@@ -204,8 +206,8 @@ watch(
             <button
               class="icon-button"
               type="button"
-              title="Copy response JSON"
-              aria-label="Copy response JSON"
+              :title="tr('Copy response JSON', '复制响应 JSON')"
+              :aria-label="tr('Copy response JSON', '复制响应 JSON')"
               :disabled="!response.payload"
               @click="$emit('copyResponse')"
             >
@@ -216,12 +218,12 @@ watch(
         <!-- eslint-disable-next-line vue/no-v-html -- highlightJson() escapes all source text; only its own generated <span> wrappers are unescaped. -->
         <pre v-if="responseText" class="code-pane min-h-64" v-html="highlightedResponse"></pre>
         <div v-else class="empty-pane min-h-64">
-          Telegram response will appear here after you send a request.
+          {{ tr('Telegram response will appear here after you send a request.', '发送请求后将在此显示 Telegram 响应。') }}
         </div>
       </div>
     </section>
 
-    <FullscreenModal v-model:open="requestFullscreen" title="Request JSON">
+    <FullscreenModal v-model:open="requestFullscreen" :title="tr('Request JSON', '请求 JSON')">
       <div class="code-pane json-editor-shell max-h-none min-h-0 w-full flex-1 text-base leading-7">
         <!-- eslint-disable vue/no-v-html -- highlightJson() escapes all source text; only its own generated <span> wrappers are unescaped. -->
         <pre
@@ -235,7 +237,7 @@ watch(
           v-model="requestJson"
           class="json-editor-box json-editor-input"
           spellcheck="false"
-          aria-label="Request JSON (fullscreen)"
+          :aria-label="tr('Request JSON (fullscreen)', '请求 JSON（全屏）')"
           @scroll="syncRequestFullscreenScroll"
         />
       </div>
@@ -247,12 +249,12 @@ watch(
       </p>
     </FullscreenModal>
 
-    <FullscreenModal v-model:open="responseFullscreen" title="Response JSON">
+    <FullscreenModal v-model:open="responseFullscreen" :title="tr('Response JSON', '响应 JSON')">
       <template #actions>
         <button
           class="icon-button"
           type="button"
-          title="Copy response JSON"
+          :title="tr('Copy response JSON', '复制响应 JSON')"
           :disabled="!response.payload"
           @click="$emit('copyResponse')"
         >
@@ -267,7 +269,7 @@ watch(
       ></pre>
       <!-- eslint-enable vue/no-v-html -->
       <div v-else class="empty-pane">
-        Telegram response will appear here as syntax-highlighted JSON.
+        {{ tr('Telegram response will appear here as syntax-highlighted JSON.', '将在此显示带语法高亮的 Telegram 响应。') }}
       </div>
     </FullscreenModal>
   </aside>
