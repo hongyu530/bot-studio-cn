@@ -253,7 +253,7 @@ function subFieldHint(childNode: TypeNode, value: unknown, visited: readonly str
     const count = Array.isArray(value) ? value.length : 0;
     if (count === 0) return uiText('Empty', '空');
     const unit = childNode.of.kind === 'array' ? 'row' : 'item';
-    return `${count} ${unit}${count === 1 ? '' : 's'}`;
+    return uiText(`${count} ${unit}${count === 1 ? '' : 's'}`, `${count} ${unit === 'row' ? '行' : '项'}`);
   }
   if (childNode.kind === 'union') {
     const unionValue =
@@ -269,7 +269,7 @@ function subFieldHint(childNode: TypeNode, value: unknown, visited: readonly str
       serializeNode(branch, props.schema, unionValue.value, props.depth + 1, visited),
       false,
     );
-    return filled ? branchLabel(branch) : `${branchLabel(branch)} · not set`;
+    return filled ? branchLabel(branch) : `${branchLabel(branch)} · ${uiText('not set', '未设置')}`;
   }
   if (childNode.kind === 'primitive') {
     if (childNode.name === 'Boolean' || childNode.name === 'True') {
@@ -295,7 +295,7 @@ function subFieldHint(childNode: TypeNode, value: unknown, visited: readonly str
 // union (e.g. InputRichBlock's ~20 variants), where it would spell the entire "X or Y or Z or ..."
 // chain into one button. Button labels only ever need a short, generic noun in that case.
 function addLabel(node: TypeNode): string {
-  return node.kind === 'union' ? 'item' : branchLabel(node);
+  return node.kind === 'union' ? uiText('item', '项目') : branchLabel(node);
 }
 
 function setArrayItems(next: unknown[]) {
@@ -443,7 +443,7 @@ function setUnionValue(value: unknown) {
       @input="onDraftInput"
     />
     <p v-if="draftError" class="text-signal-red mt-1 text-[0.7rem] font-semibold">
-      Invalid JSON — keeping the last valid value.
+      {{ uiText('Invalid JSON — keeping the last valid value.', 'JSON 格式无效，保留上一次有效值。') }}
     </p>
   </div>
 
@@ -486,7 +486,7 @@ function setUnionValue(value: unknown) {
     v-model="scalarModel"
     size="sm"
     :label="scalarLabel"
-    placeholder="file_id / URL / filename"
+    :placeholder="uiText('file_id / URL / filename', 'file_id / URL / 文件名')"
   >
     <template #suffix>
       <label class="control-suffix-button" :title="uiText('Fill from a local file\'s name', '使用本地文件名')">
@@ -634,8 +634,8 @@ function setUnionValue(value: unknown) {
           >
             <span class="min-w-0 truncate">{{
               node.of.of.kind === 'custom'
-                ? summarizeCustomValue(node.of.of, item, `Item ${itemIndex + 1}`)
-                : `Item ${itemIndex + 1}`
+                ? summarizeCustomValue(node.of.of, item, `${uiText('Item', '项目')} ${itemIndex + 1}`)
+                : `${uiText('Item', '项目')} ${itemIndex + 1}`
             }}</span>
             <span class="flex shrink-0 items-center gap-1">
               <span
@@ -754,8 +754,8 @@ function setUnionValue(value: unknown) {
       >
         <span class="min-w-0 truncate">{{
           node.of.kind === 'custom'
-            ? summarizeCustomValue(node.of, item, `Item ${index + 1}`)
-            : `Item ${index + 1}`
+            ? summarizeCustomValue(node.of, item, `${uiText('Item', '项目')} ${index + 1}`)
+            : `${uiText('Item', '项目')} ${index + 1}`
         }}</span>
         <span class="flex shrink-0 items-center gap-1">
           <span class="icon-button h-6 w-6" :title="uiText('Remove', '删除')" @click.stop="removeArrayItem(index)">
